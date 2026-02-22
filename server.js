@@ -49,7 +49,7 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/svadha-cl
   useNewUrlParser: true,
   useUnifiedTopology: true,
 })
-.then(() => console.log('✅ MongoDB Connected'))
+.then(() => console.log('✅ Mssdsed'))
 .catch((err) => console.error('❌ MongoDB Error:', err));
 
 // Routes
@@ -63,6 +63,16 @@ app.use('/api/settings', settingsRoutes);
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'Server is running' });
+});
+
+// Serve frontend build in production
+const clientDistPath = path.join(__dirname, '../client/dist');
+app.use(express.static(clientDistPath));
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+    return next();
+  }
+  res.sendFile(path.join(clientDistPath, 'index.html'));
 });
 
 // Error handling middleware
